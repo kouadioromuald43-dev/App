@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gabarit 3D</title>
+<meta name="claude:search" content="Gabarit 3D est une application de modélisation 3D pour iPad, dans l'esprit de Shapr3D : on dessine des esquisses 2D cotées sur la grille ou sur une face, puis on les extrude, les fait tourner, on combine les solides, on arrondit ou chanfreine les arêtes et on évide les pièces. L'interface sombre bleu nuit présente une barre d'outils à gauche, une vue 3D au centre et un panneau d'éléments, de propriétés et d'historique à droite. Les pièces s'exportent en STL, STEP et OBJ. Logiciel de CAO, modeleur paramétrique, conception mécanique.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gabarit 3D">
+<meta name="theme-color" content="#0a2540">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--p1:#0d2d4e;--p2:#123a63;--p3:#18487a;--line:rgba(143,211,255,.16);--ink:#fff;--mute:#a9c2da;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#7ee0b0;--r:14px;--font:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-rows:56px minmax(0,1fr);height:100%}
+#top{display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--bg);border-bottom:1px solid var(--line);height:56px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.01em;padding-right:6px;white-space:nowrap}
+.brand svg{width:28px;height:28px}
+#docName{background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 10px;font-size:16px;width:min(320px,34vw);color:var(--mute);-webkit-user-select:text;user-select:text}
+#docName:hover,#docName:focus{border-color:var(--line);color:var(--ink);outline:none}
+.sp{flex:1}
+.tb{display:inline-flex;align-items:center;gap:7px;height:44px;min-width:44px;padding:0 12px;border-radius:12px;color:var(--ink);font-weight:500;white-space:nowrap}
+.tb:hover{background:var(--p2)}.tb:disabled{opacity:.35;cursor:default;background:none}
+.tb.on{background:var(--p3)}
+.tb.primary{background:var(--pink);color:#fff}.tb.primary:hover{background:#ff7aa0}
+.tb .lbl{font-size:15px}
+@media (max-width:900px){.tb .lbl{display:none}.brand span{display:none}}
+</style>
+<div id="app">
+<claude-header id="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10Z" fill="#8fd3ff" opacity=".22"/><path d="M16 3 28 10 16 17 4 10Z" fill="#8fd3ff"/><path d="M16 17v12L4 22V10Z" fill="#ff5c8a"/><path d="M16 17v12l12-7V10Z" fill="#fff" opacity=".9"/></svg><span>Gabarit 3D</span></div>
+  <input id="docName" value="Sans titre" aria-label="Nom du projet" spellcheck="false">
+  <div class="sp"></div>
+  <button class="tb" id="undoBtn" title="Annuler (⌘Z)" aria-label="Annuler"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="tb" id="redoBtn" title="Rétablir (⇧⌘Z)" aria-label="Rétablir"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button class="tb" id="fileBtn" aria-haspopup="menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h6l2 2h8v12H4Z"/></svg><span class="lbl">Fichier</span></button>
+  <button class="tb primary" id="exportBtn" aria-haspopup="menu"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="lbl">Exporter</span></button>
+  <button class="tb" id="panelBtn" title="Panneau latéral" aria-label="Panneau latéral"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+</claude-header>
+
+<style>
+#main{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;min-height:0}
+#rail{width:120px;background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;padding:6px 8px 16px;scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+#rail h3{margin:12px 4px 6px;font-size:13px;font-weight:600;color:var(--mute)}
+#rail h3:first-child{margin-top:4px}
+#rail .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.tl{height:48px;border-radius:12px;display:grid;place-items:center;color:var(--ink);position:relative}
+.tl:hover{background:var(--p2)}
+.tl.on{background:var(--sky);color:var(--bg)}
+.tl:disabled{opacity:.3}
+@media (max-height:700px){.tl{height:42px}#rail h3{margin:8px 4px 4px}}
+</style>
+<div id="main">
+<nav id="rail" aria-label="Outils"></nav>
+
+<style>
+#view{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#164a78 0%,#0c2f52 46%,#071c32 100%);touch-action:none}
+#view canvas{display:block;touch-action:none;position:absolute;inset:0}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;transform:translate(-50%,-50%);background:rgba(10,37,64,.92);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:600;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.lab.pk{background:var(--pink);border-color:var(--pink)}
+.lab.sn{background:rgba(10,37,64,.88);border-color:transparent;color:var(--sky);font-weight:500;transform:translate(14px,-30px)}
+#hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);max-width:min(560px,90%);text-align:center;font-size:15px;color:var(--mute);background:rgba(10,37,64,.78);padding:7px 14px;border-radius:999px;pointer-events:none;transition:opacity .2s}
+#hint:empty{opacity:0}
+#triad{position:absolute;top:10px;right:10px;width:92px;height:92px}
+#triad text{font:700 13px var(--font);cursor:pointer}
+#viewbar{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:4px;background:rgba(10,37,64,.86);border:1px solid var(--line);border-radius:16px;padding:5px}
+#viewbar .tl{width:44px;height:44px}
+#vmenu{position:absolute;right:66px;bottom:12px;display:none;grid-template-columns:repeat(3,auto);gap:4px;background:rgba(10,37,64,.94);border:1px solid var(--line);border-radius:16px;padding:6px}
+#vmenu.open{display:grid}
+#vmenu button{height:44px;padding:0 12px;border-radius:10px;font-size:15px}
+#vmenu button:hover{background:var(--p2)}
+</style>
+<div id="view">
+  <div id="labels"></div>
+  <div id="hint"></div>
+  <svg id="triad" viewBox="-46 -46 92 92" aria-label="Orientation"></svg>
+  <div id="vmenu" role="menu"></div>
+  <div id="viewbar">
+    <button class="tl" id="vbViews" title="Vues standard" aria-label="Vues standard"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9Z"/><path d="M12 12 20 7.5M12 12 4 7.5M12 12v9"/></svg></button>
+    <button class="tl" id="vbFit" title="Tout voir (F)" aria-label="Tout voir"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button class="tl" id="vbProj" title="Perspective / orthographique" aria-label="Projection"><svg class="i" viewBox="0 0 24 24"><path d="M4 7 12 4l8 3v10l-8 3-8-3Z"/><path d="M8 9h8v6H8Z"/></svg></button>
+    <button class="tl" id="vbMode" title="Mode d'affichage" aria-label="Mode d'affichage"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+    <button class="tl" id="vbGrid" title="Grille" aria-label="Grille"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4ZM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg></button>
+  </div>
+
+<style>
+#dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(680px,calc(100% - 96px));display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#suggest{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:auto}
+#suggest button{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px 0 10px;border-radius:999px;background:rgba(18,58,99,.96);border:1px solid var(--line);font-size:15px;font-weight:500}
+#suggest button:hover{background:var(--p3)}
+#suggest button.warn{color:#ffb3c7}
+#panel{width:100%;background:rgba(10,37,64,.96);border:1px solid var(--line);border-radius:18px;padding:12px 14px;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#panel:empty{display:none}
+#panel .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#panel .hd b{font-size:17px}
+#panel .hd .ht{color:var(--mute);font-size:14px;flex:1}
+#panel .row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+#panel .err{color:#ffb3c7;font-size:14px;margin-top:6px}
+.fld{display:flex;flex-direction:column;gap:3px}
+.fld span{font-size:13px;color:var(--mute)}
+.fld input,.fld select{height:44px;width:112px;border-radius:10px;border:1px solid var(--line);background:var(--p1);padding:0 10px;font-size:16px;-webkit-user-select:text;user-select:text}
+.fld input.lock{border-color:var(--pink);background:#2a2347}
+.fld input:focus{outline:none;border-color:var(--sky)}
+.seg{display:inline-flex;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{height:36px;padding:0 11px;border-radius:9px;font-size:14px;color:var(--mute);font-weight:500}
+.seg button.on{background:var(--sky);color:var(--bg)}
+.btn{height:44px;padding:0 16px;border-radius:12px;background:var(--p2);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--p3)}
+.btn.ok{background:var(--pink);color:#fff}
+.btn.ok:hover{background:#ff7aa0}
+.btn:disabled{opacity:.4}
+.chk{display:inline-flex;align-items:center;gap:8px;height:44px;font-size:15px;color:var(--mute)}
+.chk input{width:22px;height:22px;accent-color:var(--pink)}
+</style>
+  <div id="dock"><div id="suggest"></div><div id="panel"></div></div>
+
+<style>
+#loader{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,28,50,.72);z-index:5}
+#loader .card{width:min(420px,88%);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:22px 22px 20px}
+#loader h2{margin:0 0 4px;font-size:22px;font-weight:600;line-height:1.1}
+#loader p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.bar{height:8px;border-radius:99px;background:var(--p2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--pink));border-radius:99px;transition:width .15s}
+#loader small{display:block;margin-top:9px;color:var(--mute);font-size:13px}
+#toast{position:absolute;left:50%;top:56px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:6}
+#toast div{background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:80vw}
+#toast div.bad{background:var(--pink);color:#fff}
+</style>
+  <div id="toast" aria-live="polite"></div>
+  <div id="loader"><div class="card"><h2>Chargement du noyau CAO</h2><p>OpenCascade, le moteur de géométrie exacte, se télécharge une seule fois.</p><div class="bar"><i id="lbar"></i></div><small id="ltext">Préparation…</small></div></div>
+</div>
+
+<style>
+#side{width:310px;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#side.closed{display:none}
+@media (max-width:1000px){#side{position:absolute;right:0;top:0;bottom:0;z-index:4;box-shadow:-12px 0 30px rgba(0,0,0,.35)}}
+.tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;height:40px;border-radius:10px;font-size:15px;font-weight:600;color:var(--mute)}
+.tabs button.on{background:var(--p2);color:var(--ink)}
+#sideBody{flex:1;overflow-y:auto;padding:10px 12px 24px;-webkit-user-select:none}
+.sec{margin:6px 0 14px}
+.sec h4{margin:4px 2px 6px;font-size:13px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between}
+.it{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 10px;border-radius:10px;font-size:15px}
+.it:hover{background:var(--p1)}
+.it.sel{background:var(--p2);box-shadow:inset 3px 0 0 var(--pink)}
+.it .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .dot{width:14px;height:14px;border-radius:5px;flex:none}
+.it button{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:var(--mute)}
+.it button:hover{background:var(--p2);color:var(--ink)}
+.it.off .nm{opacity:.45}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px;margin:4px 2px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.big{font-size:30px;font-weight:300;line-height:1.05;margin:2px 2px 8px;font-variant-numeric:tabular-nums}
+.big small{font-size:15px;color:var(--mute);font-weight:400}
+.pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
+.pf .fld input{width:100%}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 2px}
+.sw button{width:36px;height:36px;border-radius:10px;border:2px solid transparent}
+.sw button.on{border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:8px 2px}
+.hist .it{font-size:15px}
+.hist .it.fut{opacity:.45}
+.hist .it .n{width:24px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-size:15px;padding:10px 4px}
+.txt{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--p1);padding:0 10px;font-size:16px;-webkit-user-select:text;user-select:text}
+</style>
+<aside id="side" aria-label="Panneau">
+  <div class="tabs" role="tablist"><button data-tab="items" class="on">Éléments</button><button data-tab="props">Propriétés</button><button data-tab="hist">Historique</button></div>
+  <div id="sideBody"></div>
+</aside>
+</div>
+</div>
+
+<style>
+.menu{position:fixed;z-index:20;min-width:250px;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.45);display:none}
+.menu.open{display:block}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border-radius:10px;font-size:15px;text-align:left}
+.menu button:hover{background:var(--p2)}
+.menu button small{margin-left:auto;color:var(--mute);font-size:13px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.menu h5{margin:8px 12px 4px;font-size:13px;color:var(--mute);font-weight:600}
+.menu .seg{margin:2px 8px 6px}
+#modal{position:fixed;inset:0;background:rgba(5,18,33,.66);display:none;place-items:center;z-index:30}
+#modal.open{display:grid}
+#modal .card{width:min(560px,92vw);max-height:84vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:22px}
+#modal h2{margin:0 0 10px;font-size:24px;font-weight:600;line-height:1.1}
+#modal table{width:100%;border-collapse:collapse;font-size:15px}
+#modal td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+#modal td:first-child{color:var(--sky);font-weight:600;width:44%}
+#modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+</style>
+<div class="menu" id="fileMenu" role="menu"></div>
+<div class="menu" id="exportMenu" role="menu"></div>
+<div class="menu" id="planeMenu" role="menu"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="card" id="modalCard"></div></div>
+<input type="file" id="fileInput" accept=".json,.step,.stp,.stl,application/json" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
